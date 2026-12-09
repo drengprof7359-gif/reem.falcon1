@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تدفق الفتات البركاني | رحلة داخل أخطر التدفقات البركانية</title>
+    <!-- خطوط عربية حديثة وأنيقة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة Three.js للمحاكاة ثلاثية الأبعاد الواقعية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        heading: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        geo: {
+                            obsidian: '#11100f',     // الأسود البركاني
+                            basalt: '#1c1a18',       // الرمادي الفحمي الداكن
+                            slate: '#2a2724',        // الرمادي الصخري
+                            ash: '#a8a29e',          // الرمادي الفاتح
+                            sand: '#e7dfd5',         // البيج الترابي الدافئ
+                            sandDark: '#c8bbae',     // بيج ترابي متوسط
+                            magma: '#ea580c',        // البرتقالي الناري
+                            ember: '#f59e0b',        // الأصفر البركاني (لمسات محدودة)
+                            crimson: '#b91c1c'       // الأحمر الجيولوجي العميق
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #11100f;
+            color: #e7dfd5;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* ملمس خفيف مستوحى من الصخور البركانية */
+        .basalt-texture {
+            background-image: radial-gradient(rgba(231, 223, 213, 0.04) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* بطاقات زجاجية جيولوجية */
+        .geo-card {
+            background: linear-gradient(145deg, rgba(42, 39, 36, 0.75), rgba(28, 26, 24, 0.92));
+            border: 1px solid rgba(231, 223, 213, 0.1);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .geo-card:hover {
+            border-color: rgba(234, 88, 12, 0.45);
+            box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        /* شريط التقدم العلوي */
+        #reading-progress {
+            transition: width 0.15s ease-out;
+        }
+
+        /* مؤشر التفاعل ثلاثي الأبعاد */
+        #sim3d-container {
+            cursor: grab;
+        }
+        #sim3d-container:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="basalt-texture antialiased selection:bg-geo-magma selection:text-white">
+
+    <!-- شريط التنقل العلوي -->
+    <nav class="fixed top-0 inset-x-0 z-50 bg-geo-obsidian/90 backdrop-blur-md border-b border-geo-sand/10">
+        <div id="reading-progress" class="h-1 bg-gradient-to-l from-geo-ember via-geo-magma to-geo-crimson w-0"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- هوية المنصة -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-geo-magma to-geo-crimson flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-volcano text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-heading font-extrabold text-base sm:text-lg text-geo-sand block leading-tight">تدفق الفتات البركاني</span>
+                        <span class="text-xs text-geo-ember font-medium">منصة الجيولوجيا التفاعلية</span>
+                    </div>
+                </a>
+
+                <!-- روابط سطح المكتب -->
+                <div class="hidden lg:flex items-center gap-1">
+                    <a href="#discover" class="px-3 py-2 rounded-lg text-sm font-medium text-geo-ash hover:text-geo-sand hover:bg-geo-slate/60 transition">اكتشفي الظاهرة</a>
+                    <a href="#simulation" class="px-3 py-2 rounded-lg text-sm font-medium text-geo-ash hover:text-geo-sand hover:bg-geo-slate/60 transition">المحاكاة 3D</a>
+                    <a href="#components" class="px-3 py-2 rounded-lg text-sm font-medium text-geo-ash hover:text-geo-sand hover:bg-geo-slate/60 transition">مكونات التدفق</a>
+                    <a href="#impacts" class="px-3 py-2 rounded-lg text-sm font-medium text-geo-ash hover:text-geo-sand hover:bg-geo-slate/60 transition">آثار الظاهرة</a>
+                    <a href="#comparison" class="px-3 py-2 rounded-lg text-sm font-medium text-geo-ash hover:text-geo-sand hover:bg-geo-slate/60 transition">مقارنة علمية</a>
+                    <a href="#quiz" class="mr-2 px-4 py-2 rounded-xl text-sm font-bold bg-geo-magma hover:bg-orange-600 text-white shadow-md transition">اختبري معلوماتك</a>
+                </div>
+
+                <!-- زر قائمة الجوال -->
+                <button id="mobile-toggle" class="lg:hidden p-2 rounded-lg text-geo-sand hover:bg-geo-slate focus:outline-none" aria-label="القائمة">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- قائمة الجوال -->
+        <div id="mobile-drawer" class="hidden lg:hidden bg-geo-basalt border-b border-geo-sand/10 px-4 pt-2 pb-4 space-y-1">
+            <a href="#discover" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-geo-sand hover:bg-geo-slate">اكتشفي الظاهرة</a>
+            <a href="#simulation" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-geo-sand hover:bg-geo-slate">المحاكاة ثلاثية الأبعاد (3D)</a>
+            <a href="#components" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-geo-sand hover:bg-geo-slate">مكونات التدفق</a>
+            <a href="#impacts" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-geo-sand hover:bg-geo-slate">آثار الظاهرة</a>
+            <a href="#comparison" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-geo-sand hover:bg-geo-slate">مقارنة علمية</a>
+            <a href="#quiz" class="block px-3 py-2.5 rounded-lg text-sm font-bold text-geo-magma hover:bg-geo-slate">اختبري معلوماتك</a>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- الصفحة الرئيسية (Hero Section) -->
+    <!-- ===================================================================== -->
+    <header id="hero" class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+        <!-- صورة خلفية واقعية لبركان مع تدفق الفتات والرماد -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1518457607834-6e8d80c183c5?auto=format&fit=crop&w=1920&q=85" 
+                 alt="بركان ثائر مع سحب كثيفة من الرماد والفتات البركاني" 
+                 onerror="this.src='https://placehold.co/1920x1080/1c1a18/ea580c?text=بركان+ثائر+وتدفق+الفتات+البركاني'"
+                 class="w-full h-full object-cover object-center opacity-50">
+            <!-- تدرجات لونية متوازنة تجمع الأسود البركاني والرمادي الفحمي -->
+            <div class="absolute inset-0 bg-gradient-to-t from-geo-obsidian via-geo-obsidian/80 to-geo-obsidian/40"></div>
+            <div class="absolute inset-0 bg-gradient-to-l from-geo-obsidian/90 via-geo-obsidian/50 to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-geo-slate/80 border border-geo-sand/15 text-geo-ember text-xs sm:text-sm font-bold backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-geo-magma animate-ping"></span>
+                    <span>رحلة استكشاف علمية • علوم الأرض والبيئة</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-geo-sand leading-tight">
+                    عندما يندفع البركان.. <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-l from-geo-ember via-geo-magma to-orange-400">
+                        تبدأ رحلة التدفق
+                    </span>
+                </h1>
+
+                <p class="text-base sm:text-lg lg:text-xl text-geo-sandDark leading-relaxed max-w-2xl">
+                    تعرّفي عن قرب على <strong class="text-white font-bold">تدفق الفتات البركاني (Pyroclastic Flow)</strong>؛ السحابة الحارقة والكثيفة من الغازات والرماد وشظايا الصخور التي تنحدر على سفوح البراكين بسرعة هائلة، وتُصنف كأخطر الظواهر البركانية على سطح الأرض.
+                </p>
+
+                <!-- أرقام ومؤشرات علمية سريعة -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-2 max-w-xl">
+                    <div class="bg-geo-basalt/85 border border-geo-sand/10 p-3.5 sm:p-4 rounded-2xl backdrop-blur-sm">
+                        <div class="text-geo-magma font-heading font-black text-lg sm:text-2xl">700 كم/س</div>
+                        <div class="text-xs text-geo-ash mt-0.5">السرعة القصوى للتدفق</div>
+                    </div>
+                    <div class="bg-geo-basalt/85 border border-geo-sand/10 p-3.5 sm:p-4 rounded-2xl backdrop-blur-sm">
+                        <div class="text-geo-ember font-heading font-black text-lg sm:text-2xl">1000 °م</div>
+                        <div class="text-xs text-geo-ash mt-0.5">درجة الحرارة الداخلية</div>
+                    </div>
+                    <div class="bg-geo-basalt/85 border border-geo-sand/10 p-3.5 sm:p-4 rounded-2xl backdrop-blur-sm">
+                        <div class="text-geo-sand font-heading font-black text-lg sm:text-2xl">كثافة عالية</div>
+                        <div class="text-xs text-geo-ash mt-0.5">تجبره على ملامسة الأرض</div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex flex-wrap items-center gap-4">
+                    <a href="#discover" class="group inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-l from-geo-magma to-orange-600 hover:from-orange-600 hover:to-geo-magma text-white font-heading font-extrabold text-base sm:text-lg shadow-xl shadow-orange-900/30 hover:-translate-y-0.5 transition-all">
+                        <span>ابدئي رحلة الاكتشاف</span>
+                        <i class="fa-solid fa-arrow-down group-hover:translate-y-1 transition-transform"></i>
+                    </a>
+                    <a href="#simulation" class="inline-flex items-center gap-2.5 px-6 py-4 rounded-2xl bg-geo-slate/80 hover:bg-geo-slate border border-geo-sand/15 text-geo-sand font-bold text-sm sm:text-base transition">
+                        <i class="fa-solid fa-cube text-geo-ember"></i>
+                        <span>المحاكاة ثلاثية الأبعاد</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- بطاقة صورة فوتوغرافية مؤطرة للظاهرة -->
+            <div class="lg:col-span-5">
+                <div class="rounded-3xl overflow-hidden border border-geo-sand/15 bg-geo-basalt shadow-2xl">
+                    <div class="relative h-72 sm:h-80 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1619266465172-02a857c3556d?auto=format&fit=crop&w=900&q=85" 
+                             alt="تدفق سحابة الفتات البركاني على سفح البركان" 
+                             onerror="this.src='https://placehold.co/900x600/2a2724/ea580c?text=سحابة+الفتات+البركاني'"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-geo-basalt via-transparent to-transparent"></div>
+                        <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-geo-obsidian/80 backdrop-blur-md text-geo-ember text-xs font-bold border border-geo-sand/10">
+                            <i class="fa-solid fa-camera ml-1"></i> توثيق جيولوجي
+                        </span>
+                    </div>
+                    <div class="p-6 space-y-2">
+                        <h2 class="font-heading font-bold text-lg text-geo-sand">تيار الجاذبية البركاني الكثيف</h2>
+                        <p class="text-sm text-geo-ash leading-relaxed">
+                            على عكس أعمدة الدخان التي ترتفع للسماء، يندفع تدفق الفتات البركاني ملاصقًا لسطح الأرض بفعل ثقله، مدمّرًا كل ما يعترض مساره.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- القسم الأول: اكتشفي الظاهرة -->
+    <!-- ===================================================================== -->
+    <section id="discover" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-geo-sand/10">
+        <div class="max-w-3xl mx-auto text-center mb-16 space-y-3">
+            <span class="text-geo-ember font-bold text-sm tracking-wide">القسم الأول • الأساس الجيولوجي</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-geo-sand">اكتشفي ظاهرة تدفق الفتات البركاني</h2>
+            <p class="text-geo-ash text-base sm:text-lg">فهم الآلية الفيزيائية والجيولوجية وراء تشكل هذا التيار الحارق وسرعته الفائقة.</p>
+        </div>
+
+        <!-- بطاقات الأسئلة العلمية الأربعة -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+            <!-- 1. ما المقصود بتدفق الفتات البركاني؟ -->
+            <div class="geo-card p-6 sm:p-8 rounded-3xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-geo-magma/15 border border-geo-magma/30 flex items-center justify-center text-geo-magma text-xl">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-geo-sand">ما المقصود بتدفق الفتات البركاني؟</h3>
+                </div>
+                <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                    هو <span class="text-white font-bold">تيار أرضي كثيف وسريع جدًا</span> يتكون من خليط حارق من <span class="text-geo-ember font-bold">الغازات البركانية، والرماد الدقيق، وشظايا الصخور المتفتتة (Tephra)</span>. يُعرف علميًا باسم <span dir="ltr" class="text-geo-magma font-bold">Pyroclastic Density Current</span>، ويندفع من فوهة البركان منحدرًا على سفوحه.
+                </p>
+            </div>
+
+            <!-- 2. كيف ينشأ التدفق؟ -->
+            <div class="geo-card p-6 sm:p-8 rounded-3xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-geo-ember/15 border border-geo-ember/30 flex items-center justify-center text-geo-ember text-xl">
+                        <i class="fa-solid fa-arrow-down-wide-short"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-geo-sand">كيف ينشأ التدفق؟</h3>
+                </div>
+                <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                    ينشأ غالبًا نتيجة <span class="text-white font-bold">انهيار عمود الثوران البركاني (Column Collapse)</span>؛ فعندما يفقد العمود الصاعد طاقته أو يصبح محملاً بالصخور والرماد الكثيف، يسقط بفعل الجاذبية وينتشر أفقيًا. كما ينشأ أحيانًا من <span class="text-geo-ember font-bold">انهيار القبة البركانية اللزجة</span> وانزلاق موادها الساخنة.
+                </p>
+            </div>
+
+            <!-- 3. لماذا يتحرك بسرعة كبيرة؟ -->
+            <div class="geo-card p-6 sm:p-8 rounded-3xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-geo-magma/15 border border-geo-magma/30 flex items-center justify-center text-geo-magma text-xl">
+                        <i class="fa-solid fa-wind"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-geo-sand">لماذا يتحرك بهذه السرعة الهائلة؟</h3>
+                </div>
+                <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                    لسببين فيزيائيين رئيسيين: أولاً <span class="text-white font-bold">قوة الجاذبية الأرضية</span> التي تسحب الخليط الكثيف إلى أسفل المنحدرات شديدة الميل، وثانيًا <span class="text-geo-ember font-bold">تمدد الغازات الساخنة</span> المحبوسة بين حبيبات الرماد، والتي تعمل كوسادة تقلل الاحتكاك بالسطح وتجعله ينساب كالسائل.
+                </p>
+            </div>
+
+            <!-- 4. ما الذي يجعله من أخطر الظواهر؟ -->
+            <div class="geo-card p-6 sm:p-8 rounded-3xl space-y-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-geo-crimson/20 border border-geo-crimson/40 flex items-center justify-center text-red-400 text-xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-geo-sand">لماذا يُعد أخطر الظواهر البركانية؟</h3>
+                </div>
+                <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                    لأنه يجمع بين <span class="text-white font-bold">السرعة الخاطفة</span> (التي تمنع أي إمكانية للهروب)، و<span class="text-geo-ember font-bold">الحرارة الحارقة</span> (حتى 1000°م)، و<span class="text-white font-bold">الغازات السامة والرماد الخانق</span>، بالإضافة إلى قدرته على تجاوز التلال الصغيرة واجتياح مسافات تصل لعشرات الكيلومترات.
+                </p>
+            </div>
+        </div>
+
+        <!-- الرسم العلمي التفاعلي + الصورة الواقعية -->
+        <div class="geo-card rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-geo-sand/10">
+                <div>
+                    <h3 class="text-xl font-extrabold text-geo-sand">مخطط علمي تفاعلي: آلية تشكل التدفق</h3>
+                    <p class="text-xs sm:text-sm text-geo-ash">اختاري آلية الحدوث لمشاهدة الفرق في البنية الجيولوجية وحركة المواد</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="switchGeoDiagram('collapse')" id="diag-btn-collapse" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-geo-magma text-white transition">
+                        1. انهيار عمود الثوران
+                    </button>
+                    <button onclick="switchGeoDiagram('dome')" id="diag-btn-dome" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition">
+                        2. انهيار القبة البركانية
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- رسم SVG علمي دقيق -->
+                <div class="lg:col-span-7 bg-geo-obsidian rounded-2xl p-4 border border-geo-sand/10">
+                    <svg id="geo-mechanism-svg" viewBox="0 0 560 320" class="w-full h-auto">
+                        <defs>
+                            <linearGradient id="conduitGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0%" stop-color="#991b1b"/>
+                                <stop offset="60%" stop-color="#ea580c"/>
+                                <stop offset="100%" stop-color="#f59e0b"/>
+                            </linearGradient>
+                            <radialGradient id="pyroCloud" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ea580c" stop-opacity="0.9"/>
+                                <stop offset="55%" stop-color="#44403c" stop-opacity="0.85"/>
+                                <stop offset="100%" stop-color="#11100f" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+
+                        <!-- طبقات القشرة الأرضية -->
+                        <rect x="20" y="275" width="520" height="30" fill="#1c1a18"/>
+                        <line x1="20" y1="275" x2="540" y2="275" stroke="#57534e" stroke-width="2"/>
+
+                        <!-- مخروط البركان الطبقي -->
+                        <polygon points="90,275 245,135 315,135 470,275" fill="#2a2724" stroke="#78716c" stroke-width="1.5"/>
+                        <!-- طبقات داخلية للبركان -->
+                        <polyline points="135,235 248,145 312,145 425,235" fill="none" stroke="#44403c" stroke-width="1.5" stroke-dasharray="6,4"/>
+                        <polyline points="175,200 250,152 310,152 385,200" fill="none" stroke="#44403c" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+                        <!-- المدخنة البركانية -->
+                        <polygon points="265,275 272,135 288,135 295,275" fill="url(#conduitGrad)"/>
+
+                        <!-- الحالة 1: انهيار عمود الثوران -->
+                        <g id="diag-layer-collapse">
+                            <path d="M265,135 Q245,60 200,35 Q280,5 360,35 Q315,60 295,135 Z" fill="url(#pyroCloud)"/>
+                            <!-- أسهم الجاذبية -->
+                            <path d="M220,55 Q180,85 195,125" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,3"/>
+                            <path d="M340,55 Q380,85 365,125" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5,3"/>
+                            <!-- التدفق على الجانبين -->
+                            <path d="M245,140 Q175,185 80,272 L145,272 Q205,205 255,150 Z" fill="#ea580c" opacity="0.85"/>
+                            <path d="M315,140 Q385,185 480,272 L415,272 Q355,205 305,150 Z" fill="#ea580c" opacity="0.85"/>
+                            
+                            <text x="280" y="24" fill="#f59e0b" font-size="13" font-weight="bold" text-anchor="middle">عمود ثوران كثيف يفقد قوة الدفع للأعلى</text>
+                            <text x="135" y="105" fill="#e7dfd5" font-size="12" text-anchor="middle">انهيار بفعل الجاذبية</text>
+                            <text x="445" y="205" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">تدفق فتات سريع</text>
+                        </g>
+
+                        <!-- الحالة 2: انهيار القبة البركانية -->
+                        <g id="diag-layer-dome" class="hidden">
+                            <path d="M245,135 Q280,98 315,135 Z" fill="#b91c1c" stroke="#f59e0b" stroke-width="2"/>
+                            <path d="M315,132 Q380,180 485,272 L405,272 Q345,200 305,145 Z" fill="url(#pyroCloud)"/>
+                            <circle cx="345" cy="170" r="8" fill="#ea580c"/>
+                            <circle cx="385" cy="210" r="10" fill="#f59e0b"/>
+                            <circle cx="425" cy="245" r="7" fill="#dc2626"/>
+                            <text x="280" y="88" fill="#f59e0b" font-size="13" font-weight="bold" text-anchor="middle">قبة صهارية لزجة غير مستقرة فوق الفوهة</text>
+                            <text x="430" y="155" fill="#e7dfd5" font-size="12" text-anchor="middle">انزلاق وتفتت القبة</text>
+                            <text x="440" y="215" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="middle">سحابة غازات وصخور</text>
+                        </g>
+
+                        <text x="280" y="295" fill="#a8a29e" font-size="11" text-anchor="middle">مقطع جيولوجي يوضح العلاقة بين كثافة المواد البركانية والجاذبية الأرضية</text>
+                    </svg>
+                </div>
+
+                <!-- الشرح المرافق للرسم -->
+                <div class="lg:col-span-5 space-y-4" id="diag-text-box">
+                    <span class="inline-block px-3 py-1 rounded-full bg-geo-magma/20 text-geo-magma text-xs font-bold">الآلية الأولى (الأكثر شيوعًا)</span>
+                    <h4 class="text-2xl font-extrabold text-geo-sand">انهيار عمود الثوران البركاني</h4>
+                    <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                        أثناء الثوران الانفجاري العنيف، يقذف البركان عمودًا من الغازات والرماد لارتفاع عدة كيلومترات. إذا اتسعت الفوهة أو زادت نسبة الصخور الثقيلة في العمود، يصبح العمود <strong class="text-white">أثقل من الهواء المحيط به</strong>، فينهار فجأة نحو الأسفل ليتحول إلى تيار جارف يندفع على سفوح البركان.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-geo-obsidian/80 border border-geo-sand/10 text-xs text-geo-ash space-y-1">
+                        <strong class="text-geo-ember block">مصطلح علمي مهم:</strong>
+                        <span>الفتات البركاني (Pyroclasts): كلمة مشتقة من اليونانية وتعني «الصخور المكسورة بالنار».</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- القسم الثاني: محاكاة البركان الواقعية ثلاثية الأبعاد (3D Simulation) -->
+    <!-- ===================================================================== -->
+    <section id="simulation" class="py-24 px-4 sm:px-6 lg:px-8 bg-geo-basalt/70 border-y border-geo-sand/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="max-w-3xl mx-auto text-center mb-12 space-y-3">
+                <span class="text-geo-ember font-bold text-sm tracking-wide">القسم الثاني • المختبر ثلاثي الأبعاد (3D)</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-geo-sand">محاكاة تشكل تدفق الفتات البركاني</h2>
+                <p class="text-geo-ash text-base sm:text-lg">
+                    تجربة بصرية ثلاثية الأبعاد تحاكي تضاريس البركان الحقيقية ومراحل الثوران وانهيار العمود. يمكنكِ تدوير المشهد بالفأرة أو اللمس!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- نافذة العرض ثلاثية الأبعاد -->
+                <div class="lg:col-span-8 bg-geo-obsidian rounded-3xl border border-geo-sand/15 overflow-hidden shadow-2xl flex flex-col">
+                    <!-- الشريط العلوي للمحاكاة -->
+                    <div class="px-5 py-3.5 bg-geo-basalt border-b border-geo-sand/10 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span id="sim-led" class="w-3 h-3 rounded-full bg-geo-ash"></span>
+                            <span id="sim-phase-label" class="text-xs sm:text-sm font-bold text-geo-sand">الوضع: استعداد للمحاكاة</span>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-bold">
+                            <span class="text-geo-ash">السرعة: <strong id="telemetry-speed" class="text-geo-ember">0 كم/س</strong></span>
+                            <span class="text-geo-ash">الحرارة: <strong id="telemetry-temp" class="text-geo-magma">30 °م</strong></span>
+                            <span class="hidden sm:inline text-geo-ash"><i class="fa-solid fa-rotate ml-1"></i> اسحبي لتدوير البركان</span>
+                        </div>
+                    </div>
+
+                    <!-- حاوية Three.js -->
+                    <div id="sim3d-container" class="relative w-full h-80 sm:h-[430px] bg-geo-obsidian">
+                        <!-- بطاقة الشرح المتغيرة تلقائيًا مع كل مرحلة -->
+                        <div class="absolute top-4 right-4 left-4 sm:left-auto sm:max-w-md bg-geo-obsidian/85 backdrop-blur-md border border-geo-sand/15 p-4 rounded-2xl shadow-xl pointer-events-none">
+                            <div class="flex items-center justify-between mb-1">
+                                <span id="sim-stage-tag" class="text-xs font-bold text-geo-ember">المرحلة 0 من 4 • السكون البركاني</span>
+                            </div>
+                            <h3 id="sim-stage-title" class="text-base sm:text-lg font-extrabold text-geo-sand mb-1">بركان طبقي في حالة هدوء</h3>
+                            <p id="sim-stage-desc" class="text-xs sm:text-sm text-geo-sandDark leading-relaxed">
+                                اضغطي على زر «تشغيل المحاكاة» لبدء رصد اندفاع الغازات والصهارة من فوهة البركان وتكوّن التدفق.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- شريط التحكم السفلي للمحاكاة -->
+                    <div class="p-4 sm:p-5 bg-geo-basalt border-t border-geo-sand/10 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <button id="btn-start-sim" class="px-6 py-3 rounded-xl bg-geo-magma hover:bg-orange-600 text-white font-heading font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>تشغيل المحاكاة</span>
+                            </button>
+                            <button id="btn-reset-sim" class="px-5 py-3 rounded-xl bg-geo-slate hover:bg-stone-700 text-geo-sand font-bold text-sm sm:text-base border border-geo-sand/15 transition flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>إعادة المحاكاة</span>
+                            </button>
+                        </div>
+
+                        <!-- مؤشر المراحل الأربع -->
+                        <div class="flex items-center gap-2" aria-label="مؤشر مراحل المحاكاة">
+                            <span class="text-xs text-geo-ash ml-1 hidden sm:inline">المراحل:</span>
+                            <button onclick="setSimStage(1)" id="ind-stage-1" class="sim-ind w-9 h-9 rounded-xl bg-geo-slate text-geo-ash font-bold text-xs border border-geo-sand/10 transition" title="المرحلة 1">1</button>
+                            <button onclick="setSimStage(2)" id="ind-stage-2" class="sim-ind w-9 h-9 rounded-xl bg-geo-slate text-geo-ash font-bold text-xs border border-geo-sand/10 transition" title="المرحلة 2">2</button>
+                            <button onclick="setSimStage(3)" id="ind-stage-3" class="sim-ind w-9 h-9 rounded-xl bg-geo-slate text-geo-ash font-bold text-xs border border-geo-sand/10 transition" title="المرحلة 3">3</button>
+                            <button onclick="setSimStage(4)" id="ind-stage-4" class="sim-ind w-9 h-9 rounded-xl bg-geo-slate text-geo-ash font-bold text-xs border border-geo-sand/10 transition" title="المرحلة 4">4</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بطاقات التسلسل العلمي للمراحل الأربع -->
+                <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+                    <div onclick="setSimStage(1)" id="step-card-1" class="step-card cursor-pointer p-4 rounded-2xl bg-geo-obsidian/90 border border-geo-sand/10 hover:border-geo-magma/50 transition-all">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-geo-slate text-geo-ember font-heading font-black flex items-center justify-center text-sm shrink-0">1</span>
+                            <div>
+                                <h4 class="font-bold text-geo-sand text-sm">حدوث الثوران وارتفاع العمود</h4>
+                                <p class="text-xs text-geo-ash mt-1 leading-relaxed">تندفع الغازات والرماد بقوة هائلة من الفوهة نحو الأعلى مكونة عمودًا بركانيًا شاهقًا.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="setSimStage(2)" id="step-card-2" class="step-card cursor-pointer p-4 rounded-2xl bg-geo-obsidian/90 border border-geo-sand/10 hover:border-geo-magma/50 transition-all">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-geo-slate text-geo-ember font-heading font-black flex items-center justify-center text-sm shrink-0">2</span>
+                            <div>
+                                <h4 class="font-bold text-geo-sand text-sm">عدم استقرار العمود وانهياره</h4>
+                                <p class="text-xs text-geo-ash mt-1 leading-relaxed">يثقل العمود بالفتات الصخري ويفقد قوة دفعه، فينهار نحو فوهة البركان بفعل الجاذبية.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="setSimStage(3)" id="step-card-3" class="step-card cursor-pointer p-4 rounded-2xl bg-geo-obsidian/90 border border-geo-sand/10 hover:border-geo-magma/50 transition-all">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-geo-slate text-geo-ember font-heading font-black flex items-center justify-center text-sm shrink-0">3</span>
+                            <div>
+                                <h4 class="font-bold text-geo-sand text-sm">تكوّن الخليط الساخن الكثيف</h4>
+                                <p class="text-xs text-geo-ash mt-1 leading-relaxed">ينضغط خليط الغازات الحارقة والرماد وشظايا الصخور المتوهجة عند أعلى المنحدرات.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div onclick="setSimStage(4)" id="step-card-4" class="step-card cursor-pointer p-4 rounded-2xl bg-geo-obsidian/90 border border-geo-sand/10 hover:border-geo-magma/50 transition-all">
+                        <div class="flex items-start gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-geo-slate text-geo-ember font-heading font-black flex items-center justify-center text-sm shrink-0">4</span>
+                            <div>
+                                <h4 class="font-bold text-geo-sand text-sm">اندفاع التدفق واجتياح السفوح</h4>
+                                <p class="text-xs text-geo-ash mt-1 leading-relaxed">ينحدر التدفق بسرعة مدمرة على جوانب البركان نحو المناطق المحيطة مع تصاعد سحب الرماد.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- القسم الثالث: مكونات التدفق -->
+    <!-- ===================================================================== -->
+    <section id="components" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="max-w-3xl mx-auto text-center mb-14 space-y-3">
+            <span class="text-geo-ember font-bold text-sm tracking-wide">القسم الثالث • التركيب الفيزيائي</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-geo-sand">مكونات تدفق الفتات البركاني</h2>
+            <p class="text-geo-ash text-base sm:text-lg">يتألف التدفق من ثلاثة عناصر أساسية مترابطة. اضغطي على كل عنصر لاستكشاف دوره العلمي.</p>
+        </div>
+
+        <!-- البطاقات التفاعلية الثلاث -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <!-- 1. الغازات الساخنة -->
+            <button onclick="selectComponent('gases')" id="comp-tab-gases" class="comp-tab text-right p-6 rounded-3xl bg-geo-slate border-2 border-geo-magma shadow-lg transition-all">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-geo-magma text-white flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-cloud-meatball"></i>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-geo-obsidian/60 text-geo-ember">العنصر 01</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-geo-sand mb-1">الغازات الساخنة</h3>
+                <p class="text-xs sm:text-sm text-geo-sandDark">الناقل الحراري والوسادة التي تمنح الخليط حركته الانسيابية السريعة.</p>
+            </button>
+
+            <!-- 2. الرماد البركاني -->
+            <button onclick="selectComponent('ash')" id="comp-tab-ash" class="comp-tab text-right p-6 rounded-3xl bg-geo-basalt border-2 border-geo-sand/10 hover:border-geo-sand/30 transition-all">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-geo-slate text-geo-ash flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-smog"></i>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-geo-obsidian/60 text-geo-ash">العنصر 02</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-geo-sand mb-1">الرماد البركاني</h3>
+                <p class="text-xs sm:text-sm text-geo-ash">شظايا مجهرية حادة تشكل السحابة الكثيفة والمظلمة للتدفق.</p>
+            </button>
+
+            <!-- 3. شظايا الصخور البركانية -->
+            <button onclick="selectComponent('rocks')" id="comp-tab-rocks" class="comp-tab text-right p-6 rounded-3xl bg-geo-basalt border-2 border-geo-sand/10 hover:border-geo-sand/30 transition-all">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-geo-slate text-geo-ember flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-geo-obsidian/60 text-geo-ash">العنصر 03</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-geo-sand mb-1">شظايا الصخور البركانية</h3>
+                <p class="text-xs sm:text-sm text-geo-ash">مواد صخرية بأحجام متنوعة تزيد كثافة التدفق وقدرته التدميرية.</p>
+            </button>
+        </div>
+
+        <!-- نافذة/بطاقة التفاصيل العلمية للمكون المختار -->
+        <div class="geo-card rounded-3xl p-6 sm:p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-4">
+                    <span id="comp-detail-badge" class="inline-block px-3.5 py-1 rounded-full bg-geo-magma/20 text-geo-magma text-xs font-bold">
+                        المكون الأول • الغازات الساخنة
+                    </span>
+                    <h3 id="comp-detail-title" class="text-2xl sm:text-3xl font-black text-geo-sand">
+                        الغازات البركانية فائقة السخونة
+                    </h3>
+                    <p id="comp-detail-desc" class="text-geo-sandDark text-base leading-relaxed">
+                        تتكون الغازات البركانية أساسًا من بخار الماء، وثاني أكسيد الكربون، وثاني أكسيد الكبريت. تلعب هذه الغازات دورًا مزدوجًا خطيرًا؛ فهي تنقل الحرارة الهائلة من باطن البركان، وتتمدد بين الجزيئات الصلبة لتعمل كوسادة غازية تقلل الاحتكاك وتدفع الخليط للانزلاق بسرعة مذهلة.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-geo-obsidian/80 border border-geo-sand/10">
+                            <span class="text-xs text-geo-ash block mb-1">الخصائص العلمية</span>
+                            <strong id="comp-detail-prop" class="text-sm text-geo-sand">درجة حرارة تصل إلى 1000°م وضغط تمدد عالٍ</strong>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-geo-obsidian/80 border border-geo-sand/10">
+                            <span class="text-xs text-geo-ash block mb-1">الدور في التدفق</span>
+                            <strong id="comp-detail-role" class="text-sm text-geo-ember">نقل الحرارة وتسهيل الحركة السريعة للخليط</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- رسم علمي توضيحي للمكون -->
+                <div class="lg:col-span-5">
+                    <div id="comp-detail-visual" class="bg-geo-obsidian rounded-2xl p-6 border border-geo-sand/10 flex flex-col items-center justify-center">
+                        <!-- يتم تحديثه عبر JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- القسم الرابع: آثار الظاهرة -->
+    <!-- ===================================================================== -->
+    <section id="impacts" class="py-24 px-4 sm:px-6 lg:px-8 bg-geo-basalt/60 border-t border-geo-sand/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="max-w-3xl mx-auto text-center mb-16 space-y-3">
+                <span class="text-geo-ember font-bold text-sm tracking-wide">القسم الرابع • التبعات البيئية والعمرانية</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-geo-sand">آثار تدفق الفتات البركاني</h2>
+                <p class="text-geo-ash text-base sm:text-lg">يُحدث مرور التدفق تغييرات جذرية ومفاجئة في البيئة الطبيعية والمناطق المأهولة المحيطة بالبركان.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 1. تدمير النباتات والغطاء النباتي -->
+                <article class="geo-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80" 
+                             alt="غابة متأثرة بالحرارة البركانية" 
+                             onerror="this.src='https://placehold.co/800x500/2a2724/ea580c?text=تدمير+الغطاء+النباتي'"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-geo-basalt via-transparent to-transparent"></div>
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-geo-obsidian/80 text-geo-ember text-xs font-bold">الغطاء النباتي</span>
+                    </div>
+                    <div class="p-6 flex-1 space-y-2">
+                        <h3 class="text-lg font-extrabold text-geo-sand">تدمير النباتات والغابات</h3>
+                        <p class="text-sm text-geo-sandDark leading-relaxed">
+                            تقتلع الرياح البركانية العاصفة الأشجار من جذورها وتُحرق الغطاء النباتي بالكامل في مسار التدفق، محولةً الغابات الخضراء إلى مساحات رمادية قاحلة.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 2. إلحاق أضرار جسيمة بالمباني والمنشآت -->
+                <article class="geo-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=800&q=80" 
+                             alt="آثار الدمار البركاني على المباني" 
+                             onerror="this.src='https://placehold.co/800x500/2a2724/b91c1c?text=أضرار+المباني+والمنشآت'"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-geo-basalt via-transparent to-transparent"></div>
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-geo-obsidian/80 text-geo-magma text-xs font-bold">البنية العمرانية</span>
+                    </div>
+                    <div class="p-6 flex-1 space-y-2">
+                        <h3 class="text-lg font-extrabold text-geo-sand">أضرار جسيمة بالمباني والمنشآت</h3>
+                        <p class="text-sm text-geo-sandDark leading-relaxed">
+                            تؤدي قوة الضغط الجانبي واصطدام الكتل الصخرية إلى انهيار الجدران والأسقف وتدمير الطرق والجسور وطمر المعالم العمرانية.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 3. تأثير الحرارة الشديدة في المناطق المحيطة -->
+                <article class="geo-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=800&q=80" 
+                             alt="توهج حراري بركاني شديد" 
+                             onerror="this.src='https://placehold.co/800x500/2a2724/f59e0b?text=تأثير+الحرارة+الشديدة'"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-geo-basalt via-transparent to-transparent"></div>
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-geo-obsidian/80 text-geo-ember text-xs font-bold">التأثير الحراري</span>
+                    </div>
+                    <div class="p-6 flex-1 space-y-2">
+                        <h3 class="text-lg font-extrabold text-geo-sand">تأثير الحرارة الشديدة</h3>
+                        <p class="text-sm text-geo-sandDark leading-relaxed">
+                            تسبب الموجات الحرارية المحيطة بالتدفق اشتعال المواد القابلة للاحتراق حتى على أطراف السحابة، وتؤدي إلى تبخر المياه السطحية فوراً.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 4. تغطية المناطق بالرماد والمواد البركانية -->
+                <article class="geo-card rounded-3xl overflow-hidden flex flex-col lg:col-span-1">
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" 
+                             alt="تغطية التضاريس بالرماد البركاني" 
+                             onerror="this.src='https://placehold.co/800x500/2a2724/a8a29e?text=تغطية+المناطق+بالرماد'"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-geo-basalt via-transparent to-transparent"></div>
+                        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-geo-obsidian/80 text-geo-sand text-xs font-bold">الترسيب البركاني</span>
+                    </div>
+                    <div class="p-6 flex-1 space-y-2">
+                        <h3 class="text-lg font-extrabold text-geo-sand">تغطية المناطق بالرماد البركاني</h3>
+                        <p class="text-sm text-geo-sandDark leading-relaxed">
+                            تتراكم طبقات سميكة من الرماد والصخور البركانية في الوديان والسهول، مكونة صخورًا بركانية متماسكة تُعرف بصخور «الإغنمبريت».
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 5. التأثير في البيئة والأنظمة البيئية المحلية -->
+                <article class="geo-card rounded-3xl overflow-hidden flex flex-col md:col-span-2 lg:col-span-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 h-full">
+                        <div class="sm:col-span-5 relative h-48 sm:h-full overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=800&q=80" 
+                                 alt="تأثر الأنظمة البيئية والمجاري المائية" 
+                                 onerror="this.src='https://placehold.co/800x600/2a2724/ea580c?text=الأنظمة+البيئية+المحلية'"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+                            <span class="inline-block w-fit px-3 py-1 rounded-full bg-geo-magma/20 text-geo-magma text-xs font-bold">التوازن البيئي</span>
+                            <h3 class="text-xl font-extrabold text-geo-sand">التأثير في الأنظمة البيئية المحلية</h3>
+                            <p class="text-sm sm:text-base text-geo-sandDark leading-relaxed">
+                                يؤدي ردم الأنهار والجداول بالرواسب البركانية إلى تغيير مجاري المياه وحدوث فيضانات طينية لاحقة، كما تتأثر جودة الهواء والتربة، وتفقد الكائنات الحية مواطنها الطبيعية لفترة طويلة قبل أن تبدأ الحياة بالتعافي التدريجي فوق التربة البركانية الغنية بالمعادن.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- القسم الخامس: مقارنة علمية تفاعلية -->
+    <!-- ===================================================================== -->
+    <section id="comparison" class="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="max-w-3xl mx-auto text-center mb-12 space-y-3">
+            <span class="text-geo-ember font-bold text-sm tracking-wide">القسم الخامس • التمييز الجيولوجي</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-geo-sand">مقارنة علمية: تدفق الفتات أم الحمم البركانية؟</h2>
+            <p class="text-geo-ash text-base sm:text-lg">اختاري وجه المقارنة أدناه لتسليط الضوء على الفروق الجوهرية بين الظاهرتين.</p>
+        </div>
+
+        <!-- أزرار تصفية معايير المقارنة الخمسة -->
+        <div class="flex flex-wrap justify-center gap-2.5 mb-10">
+            <button onclick="highlightCompare('all')" id="cmp-tab-all" class="cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-magma text-white shadow transition">
+                جميع المعايير
+            </button>
+            <button onclick="highlightCompare('components')" id="cmp-tab-components" class="cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition">
+                المكونات
+            </button>
+            <button onclick="highlightCompare('temp')" id="cmp-tab-temp" class="cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition">
+                درجة الحرارة
+            </button>
+            <button onclick="highlightCompare('movement')" id="cmp-tab-movement" class="cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition">
+                طبيعة الحركة
+            </button>
+            <button onclick="highlightCompare('speed')" id="cmp-tab-speed" class="cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition">
+                السرعة
+            </button>
+            <button onclick="highlightCompare('danger')" id="cmp-tab-danger" class="cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition">
+                مستوى الخطورة
+            </button>
+        </div>
+
+        <!-- جدول مقارنة بصري تفاعلي متجاوب -->
+        <div class="geo-card rounded-3xl overflow-hidden border border-geo-sand/15">
+            <!-- رأس الجدول -->
+            <div class="grid grid-cols-12 bg-geo-slate/90 border-b border-geo-sand/10 p-4 sm:p-6 font-heading font-extrabold text-sm sm:text-base">
+                <div class="col-span-12 sm:col-span-2 text-geo-ember mb-2 sm:mb-0">وجه المقارنة</div>
+                <div class="col-span-6 sm:col-span-5 text-geo-magma flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-bolt"></i>
+                    <span>تدفق الفتات البركاني</span>
+                </div>
+                <div class="col-span-6 sm:col-span-5 text-geo-sand flex items-center gap-2">
+                    <i class="fa-solid fa-fire-flame-simple text-geo-ember"></i>
+                    <span>الحمم البركانية (Lava Flow)</span>
+                </div>
+            </div>
+
+            <!-- صفوف المقارنة -->
+            <div class="divide-y divide-geo-sand/10 text-xs sm:text-sm">
+                <!-- 1. المكونات -->
+                <div class="cmp-item cmp-components grid grid-cols-12 p-4 sm:p-6 transition-all">
+                    <div class="col-span-12 sm:col-span-2 font-bold text-geo-sand mb-2 sm:mb-0">المكونات</div>
+                    <div class="col-span-6 sm:col-span-5 pl-3 text-geo-sandDark">خليط غازي صلب: غازات ساخنة، رماد بركاني دقيق، وشظايا صخور متفتتة.</div>
+                    <div class="col-span-6 sm:col-span-5 pr-3 border-r border-geo-sand/10 text-geo-ash">صخور منصهرة سائلة أو شبه سائلة فقدت معظم غازاتها عند السطح.</div>
+                </div>
+
+                <!-- 2. درجة الحرارة -->
+                <div class="cmp-item cmp-temp grid grid-cols-12 p-4 sm:p-6 transition-all">
+                    <div class="col-span-12 sm:col-span-2 font-bold text-geo-sand mb-2 sm:mb-0">درجة الحرارة</div>
+                    <div class="col-span-6 sm:col-span-5 pl-3 text-geo-sandDark">من <strong class="text-geo-ember">200°م إلى 1000°م</strong> (حرارة غازية حارقة تنتشر في الهواء).</div>
+                    <div class="col-span-6 sm:col-span-5 pr-3 border-r border-geo-sand/10 text-geo-ash">من <strong class="text-geo-sand">700°م إلى 1200°م</strong> (مركزة داخل الكتلة الصخرية المنصهرة).</div>
+                </div>
+
+                <!-- 3. طبيعة الحركة -->
+                <div class="cmp-item cmp-movement grid grid-cols-12 p-4 sm:p-6 transition-all">
+                    <div class="col-span-12 sm:col-span-2 font-bold text-geo-sand mb-2 sm:mb-0">طبيعة الحركة</div>
+                    <div class="col-span-6 sm:col-span-5 pl-3 text-geo-sandDark">تيار مضطرب وعاصف يطفو فوق وسادة من الغازات، ويمكنه تجاوز التلال الصغيرة.</div>
+                    <div class="col-span-6 sm:col-span-5 pr-3 border-r border-geo-sand/10 text-geo-ash">انسياب لزج وثقيل يتبع المنخفضات والأودية بدقة دون القفز فوق الحواجز.</div>
+                </div>
+
+                <!-- 4. السرعة -->
+                <div class="cmp-item cmp-speed grid grid-cols-12 p-4 sm:p-6 transition-all">
+                    <div class="col-span-12 sm:col-span-2 font-bold text-geo-sand mb-2 sm:mb-0">السرعة</div>
+                    <div class="col-span-6 sm:col-span-5 pl-3 text-geo-sandDark"><strong class="text-geo-magma">سريعة جدًا (100 – 700 كم/س)</strong>؛ تقطع كيلومترات في دقائق معدودة.</div>
+                    <div class="col-span-6 sm:col-span-5 pr-3 border-r border-geo-sand/10 text-geo-ash"><strong class="text-geo-sand">بطيئة نسبيًا</strong> (من بضعة أمتار إلى بضعة كيلومترات في الساعة).</div>
+                </div>
+
+                <!-- 5. مستوى الخطورة -->
+                <div class="cmp-item cmp-danger grid grid-cols-12 p-4 sm:p-6 transition-all">
+                    <div class="col-span-12 sm:col-span-2 font-bold text-geo-sand mb-2 sm:mb-0">مستوى الخطورة</div>
+                    <div class="col-span-6 sm:col-span-5 pl-3 text-geo-sandDark"><strong class="text-red-400">خطورة قصوى على الأرواح:</strong> يصعب الفرار منه عند حدوثه المفاجئ.</div>
+                    <div class="col-span-6 sm:col-span-5 pr-3 border-r border-geo-sand/10 text-geo-ash"><strong class="text-geo-ember">تدمير بطيء للممتلكات:</strong> يتيح وقتًا كافيًا لإخلاء السكان بأمان غالبًا.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- القسم السادس: اختبري معلوماتك -->
+    <!-- ===================================================================== -->
+    <section id="quiz" class="py-24 px-4 sm:px-6 lg:px-8 bg-geo-basalt/80 border-t border-geo-sand/10">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-12 space-y-3">
+                <span class="text-geo-ember font-bold text-sm tracking-wide">القسم السادس • التقييم الذاتي</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-geo-sand">اختبري معلوماتك العلمية</h2>
+                <p class="text-geo-ash text-base sm:text-lg">أجيبي عن الأسئلة الخمسة التالية للتحقق من استيعابك لمفاهيم تدفق الفتات البركاني.</p>
+            </div>
+
+            <div class="geo-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+                <!-- شريط حالة الاختبار -->
+                <div id="quiz-top-bar" class="flex items-center justify-between pb-5 mb-6 border-b border-geo-sand/10">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-geo-magma"></span>
+                        <span class="text-sm font-bold text-geo-sand">السؤال <span id="quiz-num" class="text-geo-ember">1</span> من 5</span>
+                    </div>
+                    <span class="text-sm font-bold text-geo-ash">النتيجة الحالية: <strong id="quiz-live-score" class="text-geo-sand">0</strong></span>
+                </div>
+
+                <!-- منطقة السؤال والخيارات -->
+                <div id="quiz-active-area" class="space-y-6">
+                    <h3 id="quiz-q-text" class="text-lg sm:text-2xl font-extrabold text-geo-sand leading-snug">
+                        <!-- نص السؤال -->
+                    </h3>
+
+                    <div id="quiz-options" class="space-y-3">
+                        <!-- الخيارات الأربعة -->
+                    </div>
+
+                    <!-- صندوق التصحيح الفوري -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-2xl border text-sm leading-relaxed">
+                        <!-- سبب صحة الإجابة أو خطئها -->
+                    </div>
+
+                    <div class="pt-2 flex justify-end">
+                        <button id="quiz-next-btn" class="hidden px-7 py-3 rounded-xl bg-geo-magma hover:bg-orange-600 text-white font-heading font-bold text-sm sm:text-base shadow-lg transition flex items-center gap-2">
+                            <span>السؤال التالي</span>
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شاشة النتيجة النهائية -->
+                <div id="quiz-final-area" class="hidden text-center py-6 space-y-6">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-geo-magma/20 border-2 border-geo-magma flex items-center justify-center text-3xl text-geo-ember">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-2xl sm:text-3xl font-black text-geo-sand">أنهيتِ الاختبار بنجاح!</h3>
+                        <p class="text-geo-ash text-lg">
+                            حصلتِ على <strong id="quiz-final-score" class="text-geo-ember text-2xl">5</strong> من أصل <strong class="text-geo-sand">5</strong> إجابات صحيحة
+                        </p>
+                    </div>
+                    <p id="quiz-encouragement" class="text-geo-sandDark text-sm sm:text-base max-w-lg mx-auto p-4 rounded-2xl bg-geo-obsidian/80 border border-geo-sand/10 leading-relaxed">
+                        <!-- رسالة تشجيعية -->
+                    </p>
+                    <button onclick="resetQuiz()" class="px-8 py-3.5 rounded-2xl bg-geo-slate hover:bg-stone-700 border border-geo-sand/15 text-geo-sand font-bold transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>إعادة الاختبار</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- الخاتمة: ماذا تعلمنا من رحلة التدفق؟ -->
+    <!-- ===================================================================== -->
+    <section id="conclusion" class="py-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div class="rounded-3xl bg-gradient-to-br from-geo-slate to-geo-basalt border border-geo-sand/15 p-8 sm:p-12 shadow-2xl space-y-8">
+            <div class="text-center space-y-2">
+                <span class="text-geo-ember font-bold text-xs sm:text-sm tracking-wide">خلاصة الرحلة العلمية</span>
+                <h2 class="text-2xl sm:text-4xl font-black text-geo-sand">ماذا تعلمنا من رحلة التدفق؟</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-base">
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-geo-obsidian/60 border border-geo-sand/10">
+                    <i class="fa-solid fa-circle-check text-geo-magma mt-1"></i>
+                    <p class="text-geo-sandDark"><strong class="text-geo-sand">تعريف الظاهرة:</strong> تدفق الفتات البركاني هو تيار أرضي كثيف وحارق من الغازات والرماد وشظايا الصخور يندفع على سفوح البركان.</p>
+                </div>
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-geo-obsidian/60 border border-geo-sand/10">
+                    <i class="fa-solid fa-circle-check text-geo-magma mt-1"></i>
+                    <p class="text-geo-sandDark"><strong class="text-geo-sand">آلية الحدوث:</strong> ينشأ غالبًا عند انهيار عمود الثوران البركاني أو انهيار القبة الصهارية اللزجة بفعل الجاذبية الأرضية.</p>
+                </div>
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-geo-obsidian/60 border border-geo-sand/10">
+                    <i class="fa-solid fa-circle-check text-geo-magma mt-1"></i>
+                    <p class="text-geo-sandDark"><strong class="text-geo-sand">السرعة والخطورة:</strong> تمنحه الغازات المتمددة والجاذبية سرعة تصل إلى 700 كم/س، مما يجعله أخطر من الحمم البركانية البطيئة.</p>
+                </div>
+                <div class="flex items-start gap-3 p-4 rounded-2xl bg-geo-obsidian/60 border border-geo-sand/10">
+                    <i class="fa-solid fa-circle-check text-geo-magma mt-1"></i>
+                    <p class="text-geo-sandDark"><strong class="text-geo-sand">الأثر الجيولوجي:</strong> يغير التضاريس ويغطي المناطق بالرواسب البركانية، ورغم قوته التدميرية فهو جزء من دورة تجدد صخور الأرض.</p>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-geo-sand/10 text-center space-y-4">
+                <p class="text-geo-sand font-heading font-bold text-base sm:text-lg">
+                    «إن فهمنا لقوى الطبيعة العميقة لا يروي فضولنا العلمي فحسب، بل يمنحنا المعرفة لحماية الإنسان والبيئة.»
+                </p>
+                <a href="#hero" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-geo-ember hover:text-geo-magma transition">
+                    <i class="fa-solid fa-arrow-up"></i>
+                    <span>العودة إلى بداية الرحلة</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- التذييل -->
+    <footer class="relative bg-geo-obsidian border-t border-geo-sand/15 py-12 px-4 overflow-hidden">
+        <!-- لمسة تصميمية علوية متدرجة تتناغم مع هوية الموقع البركانية -->
+        <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-l from-transparent via-geo-magma/60 to-transparent"></div>
+        
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-geo-basalt border border-geo-sand/15 text-geo-ember mb-5 shadow-md">
+                <i class="fa-solid fa-volcano text-sm"></i>
+            </div>
+
+            <div class="space-y-2.5 font-heading">
+                <p class="text-base sm:text-lg font-extrabold text-geo-sand tracking-wide">
+                    تنفيذ الطالبة: <span class="text-geo-ember">ريم مقيبل</span>
+                </p>
+                <p class="text-sm sm:text-base font-bold text-geo-sandDark">
+                    إشراف: <span class="text-geo-sand">أ. ندا الغامدي</span>
+                </p>
+                <p class="text-sm sm:text-base font-bold text-geo-sandDark">
+                    ثالث: <span class="text-geo-magma">موهبة</span>
+                </p>
+                <div class="pt-3 flex items-center justify-center gap-3">
+                    <span class="h-px w-8 bg-geo-sand/15"></span>
+                    <p class="text-xs sm:text-sm font-semibold text-geo-ash tracking-wider">
+                        2026 م | 1448 هـ
+                    </p>
+                    <span class="h-px w-8 bg-geo-sand/15"></span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- السكربت التفاعلي والمحاكاة ثلاثية الأبعاد (Three.js) -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. شريط التقدم العلوي وقائمة الجوال
+        // ---------------------------------------------------------------------
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('reading-progress').style.width = ((winScroll / height) * 100) + '%';
+        });
+
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        mobileToggle.addEventListener('click', () => mobileDrawer.classList.toggle('hidden'));
+        mobileDrawer.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+        });
+
+        // ---------------------------------------------------------------------
+        // 2. القسم الأول: التبديل بين المخططات الجيولوجية
+        // ---------------------------------------------------------------------
+        function switchGeoDiagram(mode) {
+            const btnCollapse = document.getElementById('diag-btn-collapse');
+            const btnDome = document.getElementById('diag-btn-dome');
+            const layerCollapse = document.getElementById('diag-layer-collapse');
+            const layerDome = document.getElementById('diag-layer-dome');
+            const textBox = document.getElementById('diag-text-box');
+
+            if (mode === 'collapse') {
+                btnCollapse.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-geo-magma text-white transition';
+                btnDome.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition';
+                layerCollapse.classList.remove('hidden');
+                layerDome.classList.add('hidden');
+                textBox.innerHTML = `
+                    <span class="inline-block px-3 py-1 rounded-full bg-geo-magma/20 text-geo-magma text-xs font-bold">الآلية الأولى (الأكثر شيوعًا)</span>
+                    <h4 class="text-2xl font-extrabold text-geo-sand">انهيار عمود الثوران البركاني</h4>
+                    <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                        أثناء الثوران الانفجاري العنيف، يقذف البركان عمودًا من الغازات والرماد لارتفاع عدة كيلومترات. إذا اتسعت الفوهة أو زادت نسبة الصخور الثقيلة في العمود، يصبح العمود <strong class="text-white">أثقل من الهواء المحيط به</strong>، فينهار فجأة نحو الأسفل ليتحول إلى تيار جارف يندفع على سفوح البركان.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-geo-obsidian/80 border border-geo-sand/10 text-xs text-geo-ash space-y-1">
+                        <strong class="text-geo-ember block">مصطلح علمي مهم:</strong>
+                        <span>الفتات البركاني (Pyroclasts): كلمة مشتقة من اليونانية وتعني «الصخور المكسورة بالنار».</span>
+                    </div>`;
+            } else {
+                btnDome.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-geo-magma text-white transition';
+                btnCollapse.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition';
+                layerDome.classList.remove('hidden');
+                layerCollapse.classList.add('hidden');
+                textBox.innerHTML = `
+                    <span class="inline-block px-3 py-1 rounded-full bg-geo-ember/20 text-geo-ember text-xs font-bold">الآلية الثانية</span>
+                    <h4 class="text-2xl font-extrabold text-geo-sand">انهيار القبة البركانية اللزجة</h4>
+                    <p class="text-geo-sandDark text-sm sm:text-base leading-relaxed">
+                        عندما تخرج صهارة عالية اللزوجة ببطء، تتراكم فوق فوهة البركان مكونة <strong class="text-white">قبة صخرية متصدعة</strong>. ومع استمرار الضغط الداخلي أو زيادة الانحدار، ينهار جانب من القبة فجأة، فتتحرر الغازات المحبوسة وتطحن الصخور لتندفع على المنحدرات.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-geo-obsidian/80 border border-geo-sand/10 text-xs text-geo-ash space-y-1">
+                        <strong class="text-geo-ember block">مثال تاريخي شهير:</strong>
+                        <span>ثوران جبل بيليه (Mount Pelée) عام 1902م الذي نتج عن انهيار قبة بركانية.</span>
+                    </div>`;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. القسم الثاني: المحاكاة ثلاثية الأبعاد الواقعية (Three.js)
+        // ---------------------------------------------------------------------
+        let scene, camera, renderer, volcanoMesh, craterLight;
+        let simParticles = [];
+        let simActive = false;
+        let currentSimStage = 0; // 0: سكون, 1: ثوران, 2: انهيار, 3: خليط ساخن, 4: اندفاع على السفوح
+        let simFrameCounter = 0;
+        let isDragging = false;
+        let previousMouseX = 0;
+        let cameraAngle = 0.6;
+
+        const simMetadata = [
+            {
+                tag: 'المرحلة 0 من 4 • السكون البركاني',
+                title: 'بركان طبقي في حالة هدوء',
+                desc: 'اضغطي على زر «تشغيل المحاكاة» لبدء رصد اندفاع الغازات والصهارة من فوهة البركان وتكوّن التدفق.',
+                status: 'الوضع: استعداد للمحاكاة',
+                speed: '0 كم/س',
+                temp: '30 °م',
+                led: 'bg-geo-ash'
+            },
+            {
+                tag: 'المرحلة 1 من 4 • الثوران الانفجاري',
+                title: 'حدوث الثوران وارتفاع عمود الرماد والغازات',
+                desc: 'تتحرر الغازات المضغوطة من فوهة البركان دافعةً الرماد والصخور المتفتتة بقوة نحو الأعلى مكونة عمود ثوران شاهق.',
+                status: 'المرحلة 1: ثوران نشط',
+                speed: '140 كم/س (صعودًا)',
+                temp: '860 °م',
+                led: 'bg-geo-ember animate-ping'
+            },
+            {
+                tag: 'المرحلة 2 من 4 • نقطة عدم الاستقرار',
+                title: 'عدم استقرار عمود الثوران وانهياره',
+                desc: 'يفقد العمود طاقته الصاعدة ويصبح أثقل من الهواء المحيط به، فيبدأ بالسقوط والانهيار نحو حواف الفوهة بفعل الجاذبية.',
+                status: 'المرحلة 2: انهيار العمود',
+                speed: '280 كم/س',
+                temp: '820 °م',
+                led: 'bg-geo-magma animate-ping'
+            },
+            {
+                tag: 'المرحلة 3 من 4 • تشكل السحابة الكثيفة',
+                title: 'تكوّن خليط ساخن من الغازات والرماد والصخور',
+                desc: 'يتجمع الخليط الحارق عند أعلى المنحدرات؛ حيث تعمل الغازات الساخنة كوسادة تقلل الاحتكاك وتحمل الرماد وشظايا الصخور.',
+                status: 'المرحلة 3: تكوّن الخليط',
+                speed: '490 كم/س',
+                temp: '950 °م',
+                led: 'bg-red-500 animate-ping'
+            },
+            {
+                tag: 'المرحلة 4 من 4 • الاجتياح السريع',
+                title: 'اندفاع التدفق على جوانب البركان والمناطق المحيطة',
+                desc: 'ينحدر التدفق بسرعة فائقة ملامسًا لتضاريس البركان والأودية، بينما تتصاعد سحابة رماد ثانوية خفيفة نحو السماء.',
+                status: 'المرحلة 4: تدفق جارف',
+                speed: '680 كم/س',
+                temp: '790 °م',
+                led: 'bg-red-600 animate-ping'
+            }
+        ];
+
+        function init3DSimulation() {
+            const container = document.getElementById('sim3d-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // إنشاء المشهد والضباب الجيولوجي
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x11100f);
+            scene.fog = new THREE.FogExp2(0x11100f, 0.022);
+
+            // الكاميرا
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            updateCameraPosition();
+
+            // المُصيّر (Renderer)
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // الإضاءة الواقعية
+            const ambientLight = new THREE.AmbientLight(0xd6d3d1, 0.45);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.9);
+            dirLight.position.set(18, 28, 15);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            // إضاءة بركانية متوهجة من الفوهة
+            craterLight = new THREE.PointLight(0xea580c, 0, 22);
+            craterLight.position.set(0, 8.2, 0);
+            scene.add(craterLight);
+
+            // بناء تضاريس البركان الواقعية (مخروط ذو فوهة وأخاديد طبيعية)
+            const geo = new THREE.CylinderGeometry(1.6, 13.5, 8.5, 64, 24, false);
+            const pos = geo.attributes.position;
+            const colors = [];
+            const colorBase = new THREE.Color(0x2a2724);
+            const colorAsh = new THREE.Color(0x57534e);
+            const colorCrater = new THREE.Color(0x7c2d12);
+
+            for (let i = 0; i < pos.count; i++) {
+                let x = pos.getX(i);
+                let y = pos.getY(i);
+                let z = pos.getZ(i);
+
+                const radius = Math.sqrt(x * x + z * z);
+                const angle = Math.atan2(z, x);
+
+                // حفر الفوهة في القمة
+                if (y > 3.8 && radius < 1.65) {
+                    y -= (1.65 - radius) * 1.1;
+                } else if (y > -4.0) {
+                    // إضافة تضاريس وأخاديد طبيعية (Gullies) على سفوح البركان
+                    const ridge = Math.sin(angle * 9) * 0.25 + Math.cos(angle * 15 + y) * 0.15;
+                    const factor = (4.25 - y) / 8.5;
+                    x += Math.cos(angle) * ridge * factor * 1.4;
+                    z += Math.sin(angle) * ridge * factor * 1.4;
+                }
+
+                pos.setXYZ(i, x, y, z);
+
+                // تلوين التضاريس حسب الارتفاع
+                let vColor = colorBase.clone();
+                if (y > 3.3 && radius < 1.7) {
+                    vColor.lerp(colorCrater, 0.85);
+                } else if (y > 1.5) {
+                    vColor.lerp(colorAsh, 0.45);
+                }
+                colors.push(vColor.r, vColor.g, vColor.b);
+            }
+
+            geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            geo.computeVertexNormals();
+
+            const mountainMat = new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                roughness: 0.92,
+                metalness: 0.05
+            });
+
+            volcanoMesh = new THREE.Mesh(geo, mountainMat);
+            volcanoMesh.position.y = 4.25;
+            volcanoMesh.receiveShadow = true;
+            volcanoMesh.castShadow = true;
+            scene.add(volcanoMesh);
+
+            // أرضية محيطة بالبركان
+            const groundGeo = new THREE.PlaneGeometry(90, 90);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0x171513, roughness: 0.95 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // التحكم بتدوير الكاميرا بالماوس واللمس
+            container.addEventListener('mousedown', (e) => { isDragging = true; previousMouseX = e.clientX; });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - previousMouseX;
+                previousMouseX = e.clientX;
+                cameraAngle -= deltaX * 0.008;
+                updateCameraPosition();
+            });
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    previousMouseX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => { isDragging = false; });
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - previousMouseX;
+                previousMouseX = e.touches[0].clientX;
+                cameraAngle -= deltaX * 0.01;
+                updateCameraPosition();
+            }, { passive: true });
+
+            window.addEventListener('resize', onWindowResize);
+            animate3D();
+        }
+
+        function updateCameraPosition() {
+            const dist = 25;
+            camera.position.x = Math.sin(cameraAngle) * dist;
+            camera.position.z = Math.cos(cameraAngle) * dist;
+            camera.position.y = 11.5;
+            camera.lookAt(0, 4.8, 0);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('sim3d-container');
+            if (!container || !renderer) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // إنشاء جزيئات واقعية للرماد والغازات وشظايا الصخور
+        const sphereGeo = new THREE.DodecahedronGeometry(0.45, 1);
+        function emitSimParticles() {
+            if (currentSimStage === 0) return;
+
+            const count = currentSimStage === 4 ? 7 : 5;
+            for (let i = 0; i < count; i++) {
+                const isHot = Math.random() > 0.42;
+                const mat = new THREE.MeshStandardMaterial({
+                    color: isHot ? (Math.random() > 0.5 ? 0xea580c : 0xdc2626) : 0x57534e,
+                    emissive: isHot ? 0x9a3412 : 0x000000,
+                    emissiveIntensity: isHot ? 0.75 : 0,
+                    roughness: 0.9,
+                    transparent: true,
+                    opacity: 0.88
+                });
+
+                const mesh = new THREE.Mesh(sphereGeo, mat);
+                const angle = Math.random() * Math.PI * 2;
+                const rOffset = Math.random() * 1.1;
+
+                if (currentSimStage === 1) {
+                    // Stage 1: ارتفاع عمود الثوران للأعلى
+                    mesh.position.set(Math.cos(angle) * rOffset, 7.8, Math.sin(angle) * rOffset);
+                    mesh.userData = {
+                        vx: Math.cos(angle) * (0.02 + Math.random() * 0.03),
+                        vy: 0.12 + Math.random() * 0.08,
+                        vz: Math.sin(angle) * (0.02 + Math.random() * 0.03),
+                        life: 1.0,
+                        decay: 0.011,
+                        scaleGrow: 0.025,
+                        mode: 'plume'
+                    };
+                } else if (currentSimStage === 2) {
+                    // Stage 2: انهيار عمود الثوران نحو حواف الفوهة
+                    mesh.position.set(Math.cos(angle) * (1.2 + Math.random() * 1.5), 10.5 + Math.random() * 2.5, Math.sin(angle) * (1.2 + Math.random() * 1.5));
+                    mesh.userData = {
+                        vx: Math.cos(angle) * 0.03,
+                        vy: -0.09 - Math.random() * 0.05,
+                        vz: Math.sin(angle) * 0.03,
+                        life: 1.0,
+                        decay: 0.014,
+                        scaleGrow: 0.03,
+                        mode: 'collapse'
+                    };
+                } else {
+                    // Stage 3 & 4: تكوّن الخليط واندفاعه على سفوح البركان
+                    const speedMult = currentSimStage === 4 ? 1.45 : 0.95;
+                    mesh.position.set(Math.cos(angle) * 1.6, 7.7, Math.sin(angle) * 1.6);
+                    mesh.userData = {
+                        angle: angle,
+                        radialSpeed: (0.085 + Math.random() * 0.04) * speedMult,
+                        life: 1.0,
+                        decay: currentSimStage === 4 ? 0.0085 : 0.012,
+                        scaleGrow: 0.032,
+                        mode: 'flow',
+                        buoyancy: Math.random() > 0.72 // جزء من الرماد الخفيف يرتفع كسحابة ثانوية
+                    };
+                }
+
+                scene.add(mesh);
+                simParticles.push(mesh);
+            }
+        }
+
+        function updateSimParticles() {
+            for (let i = simParticles.length - 1; i >= 0; i--) {
+                const p = simParticles[i];
+                const d = p.userData;
+
+                if (d.mode === 'flow') {
+                    // الحركة الملتصقة بمنحدر البركان المخروطي
+                    const currentR = Math.sqrt(p.position.x * p.position.x + p.position.z * p.position.z) + d.radialSpeed;
+                    p.position.x = Math.cos(d.angle) * currentR;
+                    p.position.z = Math.sin(d.angle) * currentR;
+
+                    // حساب ارتفاع سطح البركان عند نصف القطر الحالي
+                    let surfaceY = 0.4;
+                    if (currentR < 13.5) {
+                        surfaceY = 8.5 * (1 - (currentR - 1.6) / 11.9) + 0.35;
+                    }
+
+                    if (d.buoyancy && currentR > 5.5) {
+                        // تصاعد سحابة الرماد الثانوية فوق التدفق
+                        p.position.y += 0.045;
+                    } else {
+                        p.position.y = Math.max(0.45, surfaceY);
+                    }
+                } else {
+                    p.position.x += d.vx;
+                    p.position.y += d.vy;
+                    p.position.z += d.vz;
+                }
+
+                p.scale.addScalar(d.scaleGrow);
+                d.life -= d.decay;
+                p.material.opacity = Math.max(0, d.life * 0.88);
+
+                if (d.life <= 0) {
+                    scene.remove(p);
+                    p.geometry.dispose();
+                    p.material.dispose();
+                    simParticles.splice(i, 1);
+                }
+            }
+        }
+
+        function updateSimInterface(stage) {
+            const meta = simMetadata[stage];
+            document.getElementById('sim-stage-tag').textContent = meta.tag;
+            document.getElementById('sim-stage-title').textContent = meta.title;
+            document.getElementById('sim-stage-desc').textContent = meta.desc;
+            document.getElementById('sim-phase-label').textContent = meta.status;
+            document.getElementById('telemetry-speed').textContent = meta.speed;
+            document.getElementById('telemetry-temp').textContent = meta.temp;
+            document.getElementById('sim-led').className = 'w-3 h-3 rounded-full ' + meta.led;
+
+            // إضاءة الفوهة
+            craterLight.intensity = stage === 0 ? 0 : (stage === 3 ? 4.5 : 3.0);
+
+            // تحديث البطاقات وأزرار المراحل
+            for (let s = 1; s <= 4; s++) {
+                const card = document.getElementById('step-card-' + s);
+                const ind = document.getElementById('ind-stage-' + s);
+                if (s === stage) {
+                    card.classList.add('border-geo-magma', 'bg-geo-slate/80');
+                    card.classList.remove('border-geo-sand/10', 'bg-geo-obsidian/90');
+                    ind.className = 'sim-ind w-9 h-9 rounded-xl bg-geo-magma text-white font-bold text-xs shadow transition';
+                } else {
+                    card.classList.remove('border-geo-magma', 'bg-geo-slate/80');
+                    card.classList.add('border-geo-sand/10', 'bg-geo-obsidian/90');
+                    ind.className = 'sim-ind w-9 h-9 rounded-xl bg-geo-slate text-geo-ash font-bold text-xs border border-geo-sand/10 transition';
+                }
+            }
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+
+            if (simActive) {
+                simFrameCounter++;
+                if (simFrameCounter === 1) { currentSimStage = 1; updateSimInterface(1); }
+                else if (simFrameCounter === 180) { currentSimStage = 2; updateSimInterface(2); }
+                else if (simFrameCounter === 360) { currentSimStage = 3; updateSimInterface(3); }
+                else if (simFrameCounter === 540) { currentSimStage = 4; updateSimInterface(4); }
+
+                if (simFrameCounter % 2 === 0) emitSimParticles();
+            }
+
+            updateSimParticles();
+            renderer.render(scene, camera);
+        }
+
+        document.getElementById('btn-start-sim').addEventListener('click', () => {
+            if (!simActive) {
+                simActive = true;
+                if (currentSimStage === 0) simFrameCounter = 0;
+                document.getElementById('btn-start-sim').innerHTML = '<i class="fa-solid fa-pause"></i><span>إيقاف مؤقت</span>';
+            } else {
+                simActive = false;
+                document.getElementById('btn-start-sim').innerHTML = '<i class="fa-solid fa-play"></i><span>متابعة المحاكاة</span>';
+            }
+        });
+
+        document.getElementById('btn-reset-sim').addEventListener('click', () => {
+            simActive = false;
+            simFrameCounter = 0;
+            currentSimStage = 0;
+            simParticles.forEach(p => scene.remove(p));
+            simParticles = [];
+            updateSimInterface(0);
+            document.getElementById('btn-start-sim').innerHTML = '<i class="fa-solid fa-play"></i><span>تشغيل المحاكاة</span>';
+        });
+
+        function setSimStage(stageNum) {
+            currentSimStage = stageNum;
+            simFrameCounter = (stageNum - 1) * 180 + 2;
+            updateSimInterface(stageNum);
+            if (!simActive) {
+                simActive = true;
+                document.getElementById('btn-start-sim').innerHTML = '<i class="fa-solid fa-pause"></i><span>إيقاف مؤقت</span>';
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. القسم الثالث: مكونات التدفق التفاعلية
+        // ---------------------------------------------------------------------
+        const compContent = {
+            gases: {
+                badge: 'المكون الأول • الغازات الساخنة',
+                title: 'الغازات البركانية فائقة السخونة',
+                desc: 'تتكون الغازات البركانية أساسًا من بخار الماء، وثاني أكسيد الكربون، وثاني أكسيد الكبريت. تلعب هذه الغازات دورًا مزدوجًا خطيرًا؛ فهي تنقل الحرارة الهائلة من باطن البركان، وتتمدد بين الجزيئات الصلبة لتعمل كوسادة غازية تقلل الاحتكاك وتدفع الخليط للانزلاق بسرعة مذهلة.',
+                prop: 'درجة حرارة تصل إلى 1000°م وضغط تمدد عالٍ',
+                role: 'نقل الحرارة وتسهيل الحركة السريعة للخليط',
+                svg: `<svg viewBox="0 0 240 160" class="w-full h-40">
+                        <circle cx="80" cy="80" r="32" fill="#ea580c" opacity="0.25"/>
+                        <circle cx="155" cy="70" r="38" fill="#f59e0b" opacity="0.2"/>
+                        <path d="M35,95 Q80,55 120,95 T205,95" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M45,65 Q90,30 130,65 T195,65" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>
+                        <text x="120" y="145" fill="#c8bbae" font-size="11" text-anchor="middle">تمدد الغازات الساخنة يقلل الاحتكاك الداخلي</text>
+                      </svg>`
+            },
+            ash: {
+                badge: 'المكون الثاني • الرماد البركاني',
+                title: 'الرماد البركاني الدقيق والكثيف',
+                desc: 'يتشكل الرماد البركاني نتيجة التفتت الانفجاري العنيف للصهارة والصخور بفعل تمدد الغازات، فتتحول إلى حبيبات مجهرية حادة (أقل من 2 ملم) من الزجاج البركاني والمعادن. يرفع الرماد كثافة السحابة ويجعلها معتمة تمامًا.',
+                prop: 'حبيبات صخرية وزجاجية مجهرية أقل من 2 ملم',
+                role: 'تكوين السحابة الكثيفة المظلمة وحجب الرؤية',
+                svg: `<svg viewBox="0 0 240 160" class="w-full h-40">
+                        <polygon points="70,45 88,40 82,62" fill="#a8a29e"/>
+                        <polygon points="145,35 162,52 140,58" fill="#e7dfd5"/>
+                        <polygon points="110,75 130,70 120,95" fill="#78716c"/>
+                        <polygon points="60,95 78,90 72,112" fill="#a8a29e"/>
+                        <polygon points="160,90 178,85 170,108" fill="#e7dfd5"/>
+                        <circle cx="95" cy="55" r="2.5" fill="#f59e0b"/>
+                        <circle cx="135" cy="105" r="2.5" fill="#ea580c"/>
+                        <text x="120" y="145" fill="#c8bbae" font-size="11" text-anchor="middle">شظايا زجاجية وصخرية حادة تحت المجهر</text>
+                      </svg>`
+            },
+            rocks: {
+                badge: 'المكون الثالث • شظايا الصخور البركانية',
+                title: 'شظايا الصخور والكتل البركانية',
+                desc: 'تتكون من مواد صخرية بركانية بأحجام مختلفة، تبدأ من الحصى البركاني الصغير (اللابيلي) وتصل إلى كتل صخرية كبيرة وحجارة خفاف متوهجة. تتركز في الجزء السفلي من التدفق وتمنحه كتلة عالية وقدرة تدميرية هائلة.',
+                prop: 'أحجام تتراوح من 2 ملم إلى كتل صخرية ضخمة',
+                role: 'زيادة كثافة التدفق وقوته التصادمية التدميرية',
+                svg: `<svg viewBox="0 0 240 160" class="w-full h-40">
+                        <polygon points="90,40 135,35 152,72 125,105 80,95 68,62" fill="#2a2724" stroke="#ea580c" stroke-width="2.5"/>
+                        <path d="M90,62 L112,74 L130,58" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                        <polygon points="160,82 182,78 188,100 165,108" fill="#44403c" stroke="#b91c1c" stroke-width="1.5"/>
+                        <polygon points="45,82 62,78 66,98 48,104" fill="#44403c" stroke="#ea580c" stroke-width="1.5"/>
+                        <text x="120" y="145" fill="#c8bbae" font-size="11" text-anchor="middle">كتل صخرية متوهجة تزيد الزخم التدميري</text>
+                      </svg>`
+            }
+        };
+
+        function selectComponent(key) {
+            const item = compContent[key];
+            document.getElementById('comp-detail-badge').textContent = item.badge;
+            document.getElementById('comp-detail-title').textContent = item.title;
+            document.getElementById('comp-detail-desc').textContent = item.desc;
+            document.getElementById('comp-detail-prop').textContent = item.prop;
+            document.getElementById('comp-detail-role').textContent = item.role;
+            document.getElementById('comp-detail-visual').innerHTML = item.svg;
+
+            ['gases', 'ash', 'rocks'].forEach(k => {
+                const btn = document.getElementById('comp-tab-' + k);
+                if (k === key) {
+                    btn.className = 'comp-tab text-right p-6 rounded-3xl bg-geo-slate border-2 border-geo-magma shadow-lg transition-all';
+                } else {
+                    btn.className = 'comp-tab text-right p-6 rounded-3xl bg-geo-basalt border-2 border-geo-sand/10 hover:border-geo-sand/30 transition-all';
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. القسم الخامس: تصفية المقارنة العلمية
+        // ---------------------------------------------------------------------
+        function highlightCompare(criterion) {
+            document.querySelectorAll('.cmp-tab').forEach(btn => {
+                btn.className = 'cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-slate text-geo-ash hover:text-geo-sand transition';
+            });
+            document.getElementById('cmp-tab-' + criterion).className = 'cmp-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-geo-magma text-white shadow transition';
+
+            document.querySelectorAll('.cmp-item').forEach(row => {
+                if (criterion === 'all') {
+                    row.classList.remove('opacity-30', 'bg-geo-slate/40');
+                } else if (row.classList.contains('cmp-' + criterion)) {
+                    row.classList.remove('opacity-30');
+                    row.classList.add('bg-geo-slate/40');
+                } else {
+                    row.classList.add('opacity-30');
+                    row.classList.remove('bg-geo-slate/40');
+                }
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. القسم السادس: الاختبار التفاعلي (5 أسئلة)
+        // ---------------------------------------------------------------------
+        const quizBank = [
+            {
+                q: '1. ما السبب الرئيسي الذي يجعل تدفق الفتات البركاني يندفع نحو أسفل سفوح البركان بدلاً من الصعود إلى السماء؟',
+                options: [
+                    'لأن كثافته العالية تجعله أثقل من الهواء المحيط فينهار بفعل الجاذبية الأرضية',
+                    'لأنه يتكون من بخار الماء البارد فقط',
+                    'بسبب الرياح الموسمية التي تهب من أعلى القمة',
+                    'لأنه أخف وزنًا من الغازات الجوية المحيطة'
+                ],
+                correct: 0,
+                reason: 'عندما يفقد عمود الثوران طاقته أو يزداد تركيز الصخور والرماد فيه، يصبح أثقل من الهواء المحيط، فتسحبه الجاذبية الأرضية لينهار ويندفع على المنحدرات.'
+            },
+            {
+                q: '2. ما الدور الذي تلعبه الغازات الساخنة داخل تدفق الفتات البركاني؟',
+                options: [
+                    'تبريد الصخور المنصهرة وتحويلها إلى جليد',
+                    'نقل الحرارة الهائلة وتقليل الاحتكاك لتسهيل حركة الخليط السريعة',
+                    'إيقاف حركة الرماد ومنعه من الانتشار',
+                    'تحويل التدفق إلى حمم بركانية بطيئة جدًا'
+                ],
+                correct: 1,
+                reason: 'تتمدد الغازات الساخنة بين حبيبات الرماد لتعمل كوسادة غازية تقلل الاحتكاك الداخلي، كما تنقل درجات حرارة قد تصل إلى 1000°م.'
+            },
+            {
+                q: '3. كيف يتشكل الرماد البركاني الموجود في تدفق الفتات؟',
+                options: [
+                    'من احتراق أوراق الأشجار في الغابات المجاورة',
+                    'من تجمد مياه الأمطار فوق فوهة البركان',
+                    'من التفتت الانفجاري العنيف للصهارة والصخور إلى حبيبات مجهرية حادة',
+                    'من تراكم الرمال الصحراوية حول الجبل'
+                ],
+                correct: 2,
+                reason: 'الرماد البركاني ليس ناتجًا عن احتراق الخشب، بل هو شظايا دقيقة جدًا (أقل من 2 ملم) من الصخور والمعادن والزجاج البركاني المتفتت.'
+            },
+            {
+                q: '4. أي العبارات التالية تصف الفرق الصحيح بين تدفق الفتات البركاني والحمم البركانية (Lava Flow)؟',
+                options: [
+                    'الحمم البركانية أسرع من تدفق الفتات البركاني بعشر مرات',
+                    'تدفق الفتات خليط غازي صلب سريع جدًا، بينما الحمم صخور منصهرة سائلة تتحرك ببطء نسبي',
+                    'تدفق الفتات بارد جدًا بينما الحمم البركانية حارقة',
+                    'كلاهما يتحرك بنفس السرعة والمكونات تمامًا'
+                ],
+                correct: 1,
+                reason: 'تدفق الفتات البركاني تيار غازي صلب تصل سرعته إلى 700 كم/س، بينما الحمم البركانية صخور منصهرة لزجة تتحرك ببطء وتسمح غالبًا بإخلاء السكان.'
+            },
+            {
+                q: '5. ما الذي يزيد من الكثافة والقدرة التدميرية الميكانيكية لتدفق الفتات البركاني عند اصطدامه بالمباني؟',
+                options: [
+                    'بخار الماء النقي فقط',
+                    'شظايا الصخور والكتل البركانية ذات الأحجام المختلفة',
+                    'انخفاض درجة حرارة الجو المحيط',
+                    'غياب الجاذبية الأرضية على المنحدرات'
+                ],
+                correct: 1,
+                reason: 'تمنح شظايا الصخور والكتل البركانية الكثيفة التدفق زخمًا وقوة تصادمية هائلة تحطم المباني وتقتلع الأشجار في مساره.'
+            }
+        ];
+
+        let qIdx = 0;
+        let userScore = 0;
+        let hasAnswered = false;
+
+        function renderQuizQuestion() {
+            hasAnswered = false;
+            const current = quizBank[qIdx];
+            document.getElementById('quiz-num').textContent = qIdx + 1;
+            document.getElementById('quiz-q-text').textContent = current.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsBox = document.getElementById('quiz-options');
+            optionsBox.innerHTML = '';
+
+            current.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-right p-4 rounded-2xl bg-geo-obsidian/80 hover:bg-geo-slate border border-geo-sand/15 text-geo-sand text-sm sm:text-base font-medium transition-all flex items-center justify-between gap-3';
+                btn.innerHTML = `
+                    <span>${optText}</span>
+                    <span class="w-7 h-7 rounded-full border border-geo-sand/25 flex items-center justify-center text-xs font-bold text-geo-ash shrink-0">${i + 1}</span>
+                `;
+                btn.onclick = () => handleQuizAnswer(i);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const current = quizBank[qIdx];
+            const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+            const feedback = document.getElementById('quiz-feedback');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === current.correct) {
+                    btn.className = 'w-full text-right p-4 rounded-2xl bg-emerald-950/70 border-2 border-emerald-500 text-white text-sm sm:text-base font-bold flex items-center justify-between gap-3';
+                    btn.querySelector('span:last-child').innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i>';
+                } else if (idx === selectedIdx && selectedIdx !== current.correct) {
+                    btn.className = 'w-full text-right p-4 rounded-2xl bg-red-950/70 border-2 border-red-500 text-geo-sand text-sm sm:text-base flex items-center justify-between gap-3';
+                    btn.querySelector('span:last-child').innerHTML = '<i class="fa-solid fa-xmark text-red-400"></i>';
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            if (selectedIdx === current.correct) {
+                userScore++;
+                document.getElementById('quiz-live-score').textContent = userScore;
+                feedback.className = 'p-4 rounded-2xl border border-emerald-500/40 bg-emerald-950/35 text-emerald-200 text-sm leading-relaxed';
+                feedback.innerHTML = `<strong class="text-emerald-400 block mb-1"><i class="fa-solid fa-circle-check ml-1"></i> إجابة صحيحة!</strong>${current.reason}`;
+            } else {
+                feedback.className = 'p-4 rounded-2xl border border-red-500/40 bg-red-950/35 text-red-200 text-sm leading-relaxed';
+                feedback.innerHTML = `<strong class="text-red-400 block mb-1"><i class="fa-solid fa-circle-exclamation ml-1"></i> إجابة غير صحيحة</strong>${current.reason}`;
+            }
+
+            feedback.classList.remove('hidden');
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.querySelector('span').textContent = qIdx < quizBank.length - 1 ? 'السؤال التالي' : 'عرض النتيجة النهائية';
+        }
+
+        document.getElementById('quiz-next-btn').addEventListener('click', () => {
+            qIdx++;
+            if (qIdx < quizBank.length) {
+                renderQuizQuestion();
+            } else {
+                document.getElementById('quiz-top-bar').classList.add('hidden');
+                document.getElementById('quiz-active-area').classList.add('hidden');
+                document.getElementById('quiz-final-area').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = userScore;
+
+                const msg = document.getElementById('quiz-encouragement');
+                if (userScore === 5) {
+                    msg.textContent = 'أداء استثنائي! لقد أجبتِ عن جميع الأسئلة بدقة علمية كاملة، مما يعكس فهمكِ العميق لظاهرة تدفق الفتات البركاني.';
+                } else if (userScore >= 3) {
+                    msg.textContent = 'أحسنتِ! لديكِ استيعاب جيد جدًا للمفاهيم الجيولوجية الأساسية، ويمكنكِ مراجعة المحاكاة والمقارنة العلمية لتحقيق العلامة الكاملة.';
+                } else {
+                    msg.textContent = 'محاولة جيدة! ندعوكِ لإعادة استكشاف المحاكاة ثلاثية الأبعاد وبطاقات مكونات التدفق ثم خوض الاختبار مجددًا.';
+                }
+            }
+        });
+
+        function resetQuiz() {
+            qIdx = 0;
+            userScore = 0;
+            document.getElementById('quiz-live-score').textContent = '0';
+            document.getElementById('quiz-top-bar').classList.remove('hidden');
+            document.getElementById('quiz-active-area').classList.remove('hidden');
+            document.getElementById('quiz-final-area').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        // ---------------------------------------------------------------------
+        // التهيئة الشاملة عند اكتمال تحميل الصفحة
+        // ---------------------------------------------------------------------
+        window.onload = function () {
+            init3DSimulation();
+            selectComponent('gases');
+            renderQuizQuestion();
+        };
+    </script>
+</body>
+</html>
